@@ -1,6 +1,6 @@
 # 🔥 Casos difíciles: análisis completo
 
-Estos son los escenarios que generaron más debate durante la preparación: la "respuesta más votada" de la comunidad estaba equivocada, hubo que corregir un primer análisis o la trampa es especialmente buena.
+Estos son los escenarios que generaron más debate durante la preparación: la opción más tentadora era incorrecta, hubo que corregir un primer análisis o la trampa es especialmente buena.
 
 Cada caso sigue el formato de estudio del equipo:
 
@@ -11,19 +11,18 @@ Cada caso sigue el formato de estudio del equipo:
 5. **Análisis de opciones**: cada opción en orden, con ✅ o ❌ y el porqué.
 6. **Lección**: la regla que te llevas.
 
-> 📌 Los escenarios están **redactados con nuestras palabras** a partir de casos de práctica. No son preguntas reales del examen.
 > Este repositorio es **privado del equipo Amber**: no copies su contenido a sitios públicos.
 
 | # | Caso | Dominio | Por qué es difícil |
 |---|---|---|---|
-| 1 | [IPAM + RAM solo para ciertos usuarios](#caso-1--compartir-un-pool-de-ipam-con-ram-solo-a-ciertos-usuarios) | IAM / Governance | La comunidad vota 100 % la opción incorrecta |
+| 1 | [IPAM + RAM solo para ciertos usuarios](#caso-1--compartir-un-pool-de-ipam-con-ram-solo-a-ciertos-usuarios) | IAM / Governance | La opción más estricta es la incorrecta |
 | 2 | [AssumeRole hacia otra organización](#caso-2--asumir-un-rol-en-una-cuenta-de-otra-organización) | IAM | SCP vs RCP; corrección del primer análisis |
 | 3 | [Impedir reglas SG abiertas al puerto 22](#caso-3--impedir-reglas-de-security-group-abiertas-al-puerto-22) | Governance | La SCP "preventiva" no se puede implementar |
 | 4 | [Exfiltración S3 con credenciales robadas](#caso-4--exfiltración-desde-s3-con-credenciales-temporales-robadas) | Incident Response | Tres opciones parecen razonables |
 | 5 | [La sesión SSH que no muere al aislar](#caso-5--aislar-una-instancia-y-la-sesión-ssh-sigue-viva) | Incident Response | Connection tracking poco conocido |
 | 6 | [Access keys publicadas en un repositorio](#caso-6--access-keys-publicadas-en-un-repositorio-público) | Incident Response | El credential report sí sirve |
-| 7 | [Ordering: Identity Center + IdP externo](#caso-7--ordering-iam-identity-center-con-un-idp-externo) | IAM | La comunidad propone otro orden |
-| 8 | [Ordering: Security Hub custom action](#caso-8--ordering-security-hub-custom-action-para-aislar-ec2) | Incident Response | La respuesta "oficial" del banco no coincide con AWS |
+| 7 | [Ordering: Identity Center + IdP externo](#caso-7--ordering-iam-identity-center-con-un-idp-externo) | IAM | Es fácil meter SCIM en el orden |
+| 8 | [Ordering: Security Hub custom action](#caso-8--ordering-security-hub-custom-action-para-aislar-ec2) | Incident Response | Hay que respetar dependencias entre pasos |
 | 9 | [Lambda + bucket policy](#caso-9--lambda-no-puede-leer-objetos-de-s3) | IAM | La respuesta es necesaria pero no suficiente |
 | 10 | [Conformance pack + StackSets](#caso-10--10-reglas-de-config-en-cuentas-actuales-y-futuras) | Governance | Dos opciones "funcionan" |
 | 11 | [Token SaaS al menor costo](#caso-11--token-cifrado-para-lambda-al-menor-costo) | Data Protection | Secrets Manager parece lo obvio |
@@ -53,7 +52,7 @@ Cada caso sigue el formato de estudio del equipo:
 - El filtro es **por identidad** dentro de la cuenta consumidora.
 
 **Análisis de opciones**
-- **Customer managed permission de RAM con acciones de escritura + condición `aws:PrincipalTag`** ❌ — Parece la más estricta, y la comunidad la votó al 100 %. Pero RAM concede acceso **a la cuenta**; un permiso de RAM no sirve para elegir principales individuales de la cuenta consumidora mediante sus etiquetas.
+- **Customer managed permission de RAM con acciones de escritura + condición `aws:PrincipalTag`** ❌ — Parece la más estricta y es la más tentadora. Pero RAM concede acceso **a la cuenta**; un permiso de RAM no sirve para elegir principales individuales de la cuenta consumidora mediante sus etiquetas.
 - **AWS managed permission + políticas IAM en la cuenta de desarrollo** ✅ — El permiso administrado da el acceso adecuado a nivel de recurso para la cuenta, y dentro de ella **IAM** decide qué usuarios o roles operan el pool. Así se aplica el mínimo privilegio en el nivel correcto.
 - **SCP en la cuenta de desarrollo + políticas basadas en recursos en el pool** ❌ — Las SCP fijan un techo para **toda** la cuenta, no conceden acceso a identidades concretas, y el pool no se controla así.
 - **Customer managed permission con acceso total + política de VPC endpoint** ❌ — Acceso total contradice el mínimo privilegio, y una endpoint policy solo afecta al tráfico que pasa por ese endpoint.
@@ -142,7 +141,7 @@ Cada caso sigue el formato de estudio del equipo:
 - **Activar Macie + Object Lock en lo que marque** ❌ — Macie clasifica datos y Object Lock impide borrar o sobrescribir, **no leer**.
 - **Bucket policy temporal que niega la lectura a todos** ❌ — Detiene al atacante, pero también a **todas** las aplicaciones legítimas durante 4 horas en una empresa de salud. Cuando existe una acción **dirigida al vector exacto**, esa es la esperada.
 
-**Argumentos de la comunidad que no se sostienen**
+**Argumentos frecuentes que no se sostienen**
 - *"No sirve porque el atacante tiene credenciales en caché"*: la revocación **deniega** las peticiones firmadas con ese token; la caché no importa.
 - *"El atacante vuelve a asumir el rol"*: no puede hacer `AssumeRole` sobre un rol de instancia. Sí podría robar credenciales nuevas desde la instancia, y por eso después hay que aislarla.
 
@@ -172,7 +171,7 @@ Cada caso sigue el formato de estudio del equipo:
 - **NACL con deny total de entrada y salida en la subred** ❌ — Sí corta conexiones existentes (es stateless), pero afecta a **todas** las instancias de la subred y bloquea **también al forense**. Por eso el enunciado menciona que hay varias instancias por subred.
 - **Documento SSM que pone un firewall de host** ❌ — El control queda dentro de una instancia comprometida (el atacante podría quitarlo) y además bloquea al forense.
 
-**Lección.** Rastreada = sobrevive; no rastreada = muere al quitar la regla. Los votos de la comunidad estaban repartidos entre las 4 opciones: manda la documentación de *connection tracking*.
+**Lección.** Rastreada = sobrevive; no rastreada = muere al quitar la regla. Ante la duda, manda la documentación de *connection tracking*.
 
 ---
 
@@ -224,7 +223,7 @@ Cada caso sigue el formato de estudio del equipo:
 - **Habilitar el aprovisionamiento automático en Identity Center** ❌ — SCIM es útil pero **opcional**, y por sí solo no sirve.
 - **Habilitar el aprovisionamiento automático en el IdP** ❌ — Es la otra mitad de SCIM; con 3 espacios no caben las dos mitades junto con el intercambio de metadata, que sí es obligatorio.
 
-**Lección.** Primero el **intercambio de metadata**, luego la **configuración**, y SCIM al final si hay espacio. La versión de la comunidad (empezar por la metadata del IdP e incluir SCIM) no coincide con la documentación.
+**Lección.** Primero el **intercambio de metadata**, luego la **configuración**, y SCIM al final si hay espacio. Empezar por la metadata del IdP o incluir SCIM no coincide con la documentación.
 
 ---
 
@@ -248,7 +247,7 @@ Cada caso sigue el formato de estudio del equipo:
 - **Definir la regla en EventBridge** (pattern con el ARN de la custom action → Lambda) ✅ → **paso 2**.
 - **Seleccionar la custom action sobre los hallazgos de EC2** ✅ → **paso 3**.
 
-**Lección.** **Crear → conectar → usar.** Algunos bancos dan como "oficial" un orden que no coincide con cómo funcionan las custom actions.
+**Lección.** **Crear → conectar → usar.** No se puede conectar ni usar algo que todavía no existe.
 
 ---
 
@@ -273,7 +272,7 @@ Cada caso sigue el formato de estudio del equipo:
 - **Cambiar `Resource` a `arn:aws:s3:::bucket/*`** ✅ — La acción y el recurso por fin coinciden.
 - **Recurso = ARN de la función y principal = `s3.amazonaws.com`** ❌ — Invierte la lógica; eso sería "S3 invoca Lambda" y va en la política de la función.
 
-**Debate de la comunidad: "C es correcta pero no suficiente".** Tiene razón técnica. Lambda firma con su **rol de ejecución**, no como `lambda.amazonaws.com`.
+**Matiz: "es correcta pero no suficiente".** Es cierto en lo técnico. Lambda firma con su **rol de ejecución**, no como `lambda.amazonaws.com`.
 - Misma cuenta: basta con la política IAM del rol.
 - Entre cuentas: política IAM del rol + bucket policy con el **ARN del rol**.
 
