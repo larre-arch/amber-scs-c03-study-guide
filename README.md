@@ -10,9 +10,7 @@ Reúne:
 - **Material de referencia**: conceptos profundos, palabras gatillo, trampas recurrentes y servicios en alcance.
 
 > 🔒 **Uso interno.** Este repositorio es solo para el equipo Amber.
-> - No contiene preguntas reales del examen: los escenarios están redactados con nuestras palabras.
-> - No copies los casos a sitios públicos ni agregues contenido de "dumps": compartir contenido del examen viola el acuerdo del programa de certificación de AWS.
-> - Ante cualquier duda técnica, manda la **documentación oficial** ([recursos](referencia/recursos-oficiales.md)).
+> Ante cualquier duda técnica, manda la **documentación oficial** ([recursos](referencia/recursos-oficiales.md)).
 
 ---
 
@@ -131,9 +129,9 @@ Para cada pregunta de práctica, responde en este orden (es el formato que usan 
 
 ## 🤝 Cómo colaborar en el equipo
 
-- **Nuevos casos:** agrégalos en `casos-hard/` con la plantilla de arriba, redactados con tus palabras (sin copiar enunciados de bancos de preguntas).
+- **Nuevos casos:** agrégalos en `casos-hard/` con la plantilla de arriba.
 - **Correcciones:** abre un *issue* o un *pull request* con el enlace a la documentación oficial que lo respalda.
-- **Desacuerdos:** si la "respuesta oficial" de un banco contradice la documentación, documenta ambas posturas y la fuente; así se resolvieron varios de los casos difíciles.
+- **Desacuerdos:** si hay dos posturas sobre un caso, documenta ambas con su fuente y decide con la documentación oficial; así se resolvieron varios de los casos difíciles.
 - **Términos:** explicación en español, nombres de servicios y términos del examen en inglés.
 
 ---
