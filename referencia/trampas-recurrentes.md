@@ -10,7 +10,7 @@
 8. **CloudTrail = plano de control**: no ve tráfico web, logs de WAF ni el contenido de las peticiones.
 9. **"Funciona, pero no es lo mejor":** usar la management account cuando hay admin delegado; crear un trail nuevo en vez de modificar el existente.
 10. **Distractores frecuentes:** Cloud Map, App Mesh, Trusted Advisor y Audit Manager usados fuera de su propósito.
-11. **Votos de la comunidad:** en bancos de práctica, la respuesta "más votada" se equivoca con frecuencia. **Manda la documentación.**
+11. **La opción "más completa" o "más estricta" no siempre es la correcta.** Ante la duda, **manda la documentación**.
 
 
 ---
